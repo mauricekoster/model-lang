@@ -1,0 +1,55 @@
+
+class ModelGroup():
+    properties = {}
+    def __init__(self, initial_data={}):
+        self.properties = {}
+        self.properties.update(initial_data)
+
+    def add(self, key, value):
+        self.properties[key] = value
+
+    def __setattr__(self, name, value):
+        if 'properties' not in self.__dict__:
+            self.__dict__['properties'] = {}
+
+        self.__dict__['properties'][name] = value
+
+    def __getattr__(self, name):
+        if name in self.__dict__['properties']:
+            return self.__dict__['properties'][name]
+        raise AttributeError
+
+class ModelComponent():
+    def __init__(self, component_type, component_id=None, initial_data={}):
+        self.component_type = component_type
+        self.component_id = component_id
+        self.properties = {}
+        self.properties.update(initial_data)
+        self.groups = {}
+        self.children = {}
+    
+    def add_property(self, key, value):
+        self.properties[key] = value
+    
+    def add_group(self, key, value):
+        if isinstance(value, ModelGroup):
+            self.groups[key] = value
+        elif type(value) is dict:
+            self.groups[key] = ModelGroup(initial_data=value)
+        else:
+            raise AttributeError
+
+    def add_child(self, key, child):
+        if key in self.children:
+            self.children[key].append(child)
+        else:
+            self.children[key] = [child]
+
+    def __getattr__(self, name):
+        if name in self.__dict__['properties']:
+            return self.__dict__['properties'][name]
+        if name in self.__dict__['groups']:
+            return self.__dict__['groups'][name]
+        if name in self.__dict__['children']:
+            return self.__dict__['children'][name]
+        raise AttributeError
