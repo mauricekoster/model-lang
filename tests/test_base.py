@@ -11,6 +11,20 @@ def test_model_component():
 
     assert m.type == 'XYZ'
 
+    assert m.get('unknown') is None
+
+def test_model_component_get_prop():
+    m = ModelComponent('test', 'A', dict(type='XYZ'))
+    assert isinstance(m, ModelComponent)
+    assert m.component_type == 'test'
+    assert m.component_id == 'A'
+    
+    assert m.properties['type'] == 'XYZ'
+
+    assert m.type == 'XYZ'
+
+    assert m.get('type') == 'XYZ'
+
 def test_model_component_attr_err():
     m = ModelComponent('test', 'A')
 
@@ -64,6 +78,8 @@ def test_model_component_add_group_1():
     m.add_group('test', g)
 
     assert m.test.type == 'XYZ'
+    assert m.get('test').type == 'XYZ'
+
 
 def test_model_component_add_group_2():
     m = ModelComponent('test', 'A')

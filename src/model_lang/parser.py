@@ -9,13 +9,13 @@ from .visitor import ModelVisitor
 
 
 class ModelParser:
-    def __init__(self):
+    def __init__(self, component_object_map={}, group_object_map={}, child_object_map={}):
         inp_file = impresources.files(model_lang) / f'grammar.peg'
         with inp_file.open("rt") as f:
             template = f.read()
     
         self.grammar = Grammar(template)
-        self.visitor = ModelVisitor()
+        self.visitor = ModelVisitor(component_object_map, group_object_map, child_object_map)
 
     def parse(self, data) -> ModelComponent:
         nodes = self.grammar.parse(data)

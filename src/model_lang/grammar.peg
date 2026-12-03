@@ -1,9 +1,25 @@
+
+component                       = indent identifier (required_ws component_id)? ws "(" component_body_line* indent ")" line_end?
+component_body_line             = direct_property_line
+                                / group
+                                / child_component
+                                / blank_lines
+
+direct_property_line            = indent property line_end
+
+group                           = indent identifier ws "{" line_end group_property_line* indent "}" line_end
+group_property_line             = indent property line_end
+                                / blank_lines
+
+child_component                 = component
+                                / "DO NOT MATCH"
+
+property                        = identifier ":" ws value
+
 reference                       = "@" reference_character*
 variable                        = "&" reference_character "."
 special_variable                = ~r"#[^#\n\t\r]+#"
 component_id                    = number / identifier / string
-component_type                  = identifier
-property_name                   = identifier
 
 multiline_string                = nl? ws "```" ( any_character / nl )* "```"
 blank_lines                     = (ws nl)*
@@ -12,7 +28,7 @@ required_ws                     = ~r"[ \t]+"
 line_end                        = nl
 nl                              = "\n" / "\r\n"
 indent                          = ~r"[ \t]*"
-value                           = multiline_string / array / complex / boolean / number / reference / variable / special_variable / string / identifier
+value                           = multiline_string / array / complex / boolean / number / reference / variable / special_variable / string / string_like_value
 
 array                           = array_of_value
 array_separator                 = required_ws / line_end indent
@@ -37,10 +53,3 @@ identifier_start                = ~r"[A-Za-z0-9_]"
 identifier_rest                 = identifier_start / "." / "-"
 boolean                         = "true" / "false"
 
-
-component                       = indent component_type (required_ws component_id)? ws "(" component_body_line* indent ")" line_end
-component_body_line             = direct_property_line
-                                / blank_lines
-
-direct_property_line            = indent direct_property line_end
-direct_property                 = property_name ":" ws value

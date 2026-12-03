@@ -8,11 +8,14 @@ class ModelGroup():
     def add(self, key, value):
         self.properties[key] = value
 
-    def __setattr__(self, name, value):
-        if 'properties' not in self.__dict__:
-            self.__dict__['properties'] = {}
+    # def __setattr__(self, name, value):
+    #     if name == 'properties':
+    #         raise AttributeError
+        
+    #     if 'properties' not in self.__dict__:
+    #         self.__dict__['properties'] = {}
 
-        self.__dict__['properties'][name] = value
+    #     self.__dict__['properties'][name] = value
 
     def __getattr__(self, name):
         if name in self.__dict__['properties']:
@@ -45,6 +48,18 @@ class ModelComponent():
         else:
             self.children[key] = [child]
 
+    def get(self, name):
+        if name in self.properties:
+            return self.properties[name]
+        
+        if name in self.groups:
+            return self.groups[name]
+        
+        if name in self.children:
+            return self.children[name]
+    
+        return None
+    
     def __getattr__(self, name):
         if name in self.__dict__['properties']:
             return self.__dict__['properties'][name]
