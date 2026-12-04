@@ -136,3 +136,27 @@ def test_singleline_array_of_numbers(model_parser):
     assert isinstance(p, ModelComponent)
 
     assert p.list == [1, 2, 3]
+
+
+def test_multiline(model_parser):
+    p = model_parser.parse("""page (
+            code:
+            ```test
+            codeblock
+            ```
+        )
+""")
+    
+    assert isinstance(p, ModelComponent)
+    assert p.code == "```test\ncodeblock\n```"
+
+def test_multiline_back(model_parser):
+    p = model_parser.parse("""page (
+            code: ```test
+            codeblock
+            ```
+        )
+""")
+    
+    assert isinstance(p, ModelComponent)
+    assert p.code == "```test\ncodeblock\n```"

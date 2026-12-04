@@ -109,7 +109,18 @@ class ModelVisitor(NodeVisitor):
         return visited_children[0]
 
     def visit_multiline_string(self, node, visited_children):
-        return node.text
+        code_lines = node.text.split('\n')
+        if code_lines[0] == '':
+            code_lines = code_lines[1:]
+            pos = code_lines[0].index('```')
+            trimmed = [x[pos:] for x in code_lines]
+            
+        else:
+            pos = code_lines[-1].index('```')
+            trimmed = [x[pos:] for x in code_lines[1:]]
+            trimmed.insert(0, code_lines[0])
+
+        return "\n".join(trimmed)
 
     def visit_array(self, node, visited_children):
         return visited_children[0]
@@ -205,7 +216,7 @@ class ModelVisitor(NodeVisitor):
         return node.text
 
     def visit_blank_lines(self, node, visited_children):
-            return None
+        return None
     
     
     def generic_visit(self, node, visited_children):
