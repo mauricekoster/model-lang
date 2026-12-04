@@ -19,6 +19,31 @@ def test_empty_component_1(model_parser):
     assert p.component_type == 'page'
     assert p.component_id is None
 
+def test_empty_component_2(model_parser):
+    p = parse_model("""page (
+    )
+
+    
+""")
+
+    assert isinstance(p, ModelComponent)
+    assert p.component_type == 'page'
+    assert p.component_id is None
+
+
+
+def test_multiple_components(model_parser):
+    p = parse_model("""page A (
+    )
+
+    page B (
+    )
+""")
+
+    assert isinstance(p[0], ModelComponent)
+    assert isinstance(p[1], ModelComponent)
+
+
 def test_direct_property_1(model_parser):
     p = parse_model("""page (
         name: Login

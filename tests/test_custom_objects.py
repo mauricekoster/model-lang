@@ -17,6 +17,23 @@ def test_custom_compenent_object():
     assert silly.name == 'test'
 
 
+def test_custom_compenent_object_2():
+    class SillyComponent(ModelComponent):
+        @property
+        def name(self):
+            return self.properties.get('name', None)
+
+    parser = ModelParser({'silly': SillyComponent})
+
+    silly = parser.parse("""silly A (
+            name: test
+            )""")
+
+    assert isinstance(silly, SillyComponent)
+
+    assert silly.name == 'test'
+
+
 def test_custom_child_component_object():
     class SillyComponent(ModelComponent):
         @property

@@ -8,15 +8,12 @@ class ModelGroup():
     def add(self, key, value):
         self.properties[key] = value
 
-    # def __setattr__(self, name, value):
-    #     if name == 'properties':
-    #         raise AttributeError
+    def get(self, name):
+        if name in self.properties:
+            return self.properties[name]
         
-    #     if 'properties' not in self.__dict__:
-    #         self.__dict__['properties'] = {}
-
-    #     self.__dict__['properties'][name] = value
-
+        return None
+    
     def __getattr__(self, name):
         if name in self.__dict__['properties']:
             return self.__dict__['properties'][name]

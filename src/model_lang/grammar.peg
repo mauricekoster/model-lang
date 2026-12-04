@@ -1,3 +1,4 @@
+program                         = blank_lines (component blank_lines)*
 
 component                       = indent identifier (required_ws component_id)? ws "(" component_body_line* indent ")" line_end?
 component_body_line             = direct_property_line
@@ -16,9 +17,6 @@ child_component                 = component
 
 property                        = identifier ":" ws value
 
-reference                       = "@" reference_character*
-variable                        = "&" reference_character "."
-special_variable                = ~r"#[^#\n\t\r]+#"
 component_id                    = number / identifier / string
 
 multiline_string                = nl? ws "```" ( any_character / nl )* "```"
@@ -28,22 +26,26 @@ required_ws                     = ~r"[ \t]+"
 line_end                        = nl
 nl                              = "\n" / "\r\n"
 indent                          = ~r"[ \t]*"
-value                           = multiline_string / array / complex / boolean / number / reference / variable / special_variable / string / string_like_value
+value                           = multiline_string / array / complex / boolean / string / string_like_value
 
-array                           = array_of_value
+array                           = array_of_number
+                                / array_of_string_like_value
 array_separator                 = required_ws / line_end indent
-array_of_value                  = array_of_value_oneline / array_of_value_multiline
-array_of_value_oneline          = "[" ws value ( array_separator value )* ws "]"
-array_of_value_multiline        = "[" ws line_end ( indent value ws line_end )* indent "]"
 
-array_of_number                 = "[" ( ws number ( array_separator number )* ws / line_end ( indent number line_end )? indent )? "]"
-array_of_string_like_value      = "[" (line_end indent string_like_value)+ line_end indent "]"
-one_or_more_string_like_values  = array_of_string_like_value / string_like_value
+array_of_number                 = array_of_number_oneline / array_of_number_multiline
+array_of_number_oneline         = "[" ws number ( array_separator number )* ws "]"
+array_of_number_multiline       = "[" ws line_end ( indent number ws line_end )* indent "]"
+
+array_of_string_like_value      = array_of_string_like_value_oneline / array_of_string_like_value_multiline
+array_of_string_like_value_oneline   = "[" ws word ( array_separator word )* ws "]"
+array_of_string_like_value_multiline = "[" ws line_end ( indent string_like_value ws line_end )* indent "]"
+
 complex                         = "{" line_end key_value_line* indent "}"
 key_value_line                  = indent key_value line_end
 key_value                       = identifier ":" ws value
 string_like_value               = ~r"[^\[\]\n\r]+"
 reference_character             = ~r"[A-Za-z0-9_/#-]*"
+word                            = ~r"[^\[\]\s\n\r]+"
 string                          = ~r"\"[^\"]+\""
 any_character                   = ~r"[^`\n\r]"
 number                          = "-"? digit+  ( "." digit+ )?

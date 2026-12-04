@@ -13,6 +13,17 @@ class ModelVisitor(NodeVisitor):
         self.group_object_map = group_object_map
         self.child_object_map = child_object_map
 
+    def visit_program(self, node, visited_children):
+        retval = []
+        for item in visited_children[1]:
+            retval.append(item[0])
+
+        if len(retval) == 1:
+            return retval[0]
+        else:
+            return retval
+
+
     def visit_component(self, node, visited_children):
         component_type = visited_children[1]
         if type(visited_children[2]) is list:
@@ -88,72 +99,54 @@ class ModelVisitor(NodeVisitor):
     def visit_property(self, node, visited_children):
         return (visited_children[0], visited_children[3])
 
-    def visit_reference(self, node, visited_children):
-        return node.text
-
-    def visit_code_block(self, node, visited_children):
-        if type(visited_children[0]) is str:
-            return visited_children[0]
-
-        indent_len = len(visited_children[0][1])
-        lines = visited_children[0][2].split("\n")
-        if indent_len == 0:
-            indent_len = lines[-1].find('```')
-        code = [lines[0]]
-        for line in lines[1:]:
-            code.append(line[indent_len:])
-        return "\n".join(code)
-
     def visit_value(self, node, visited_children):
         return visited_children[0]
 
     def visit_multiline_string(self, node, visited_children):
         return node.text
 
-    def visit_one_or_more_string_like_values(self, node, visited_children):
-        v = visited_children[0]
-        if type(v) is list:
-            return v
-        else:
-            return [v]
-
-    def visit_array_of_string_like_value(self, node, visited_children):
-        values = visited_children[1]
-        ret = []
-        for v in values:
-            ret.append(v[2])
-
-        return ret
-
-    def visit_array_of_value(self, node, visited_children):
+    def visit_array(self, node, visited_children):
         return visited_children[0]
 
-    def visit_array_of_value_oneline(self, node, visited_children):
+    def visit_array_of_string_like_value(self, node, visited_children):
+        return visited_children[0]
+
+    def visit_array_of_string_like_value_oneline(self, node, visited_children):
         retval = [visited_children[2]]
         for item in visited_children[3]:
             value = item[1]
             retval.append(value)
         return retval
 
-    def visit_array_of_value_multiline(self, node, visited_children):
+    def visit_array_of_string_like_value_multiline(self, node, visited_children):
         retval = []
         for item in visited_children[3]:
             value = item[1]
             retval.append(value)
         return retval
 
+    def visit_array_of_number(self, node, visited_children):
+        return visited_children[0]
+
+    def visit_array_of_number_oneline(self, node, visited_children):
+        retval = [visited_children[2]]
+        for item in visited_children[3]:
+            value = item[1]
+            retval.append(value)
+        return retval
+
+    def visit_array_of_number_multiline(self, node, visited_children):
+        retval = []
+        for item in visited_children[3]:
+            value = item[1]
+            retval.append(value)
+        return retval
 
     def visit_complex(self, node, visited_children):
         d = {}
         for k, v in visited_children[2]:
             d[k] = v
         return d
-
-    def visit_variable(self, node, visited_children):
-        return node.text
-
-    def visit_special_variable(self, node, visited_children):
-        return node.text
 
     def visit_key_value_line(self, node, visited_children):
         return visited_children[1]
@@ -170,10 +163,10 @@ class ModelVisitor(NodeVisitor):
             else:
                 return int(t)
         except:
-            if t[0] == '"' and t[-1] == '"':
-                return t[1:-1]
-            else:
-                return t
+            return t
+
+    def visit_word(self, node, visited_children):
+        return node.text
 
     def visit_identifier(self, node, visited_children):
         return node.text
