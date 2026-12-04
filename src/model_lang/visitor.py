@@ -56,7 +56,13 @@ class ModelVisitor(NodeVisitor):
                         component.add_child(item[1], child)
 
                     case 'group': 
-                        g = ModelGroup(item[2])
+                        group = item[1]
+                        g = None
+                        if component_type in self.group_object_map:
+                            if group in self.group_object_map[component_type]:
+                                g = self.group_object_map[component_type][group](item[2])
+                        if g is None:
+                            g = ModelGroup(item[2])
                         component.add_group(item[1], g)
                 # elif isinstance(item[1], dict):
                 #     component.add_group(*item)
@@ -163,7 +169,7 @@ class ModelVisitor(NodeVisitor):
             else:
                 return int(t)
         except:
-            return t
+            return t.strip()
 
     def visit_word(self, node, visited_children):
         return node.text

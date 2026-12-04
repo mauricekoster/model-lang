@@ -34,6 +34,39 @@ def test_custom_compenent_object_2():
     assert silly.name == 'test'
 
 
+def test_custom_group():
+    class SillyComponent(ModelComponent):
+        @property
+        def name(self):
+            return self.get('name')
+
+    class SillyGroup(ModelGroup):
+        @property
+        def name(self):
+            return self.get('name')
+
+    parser = ModelParser({
+        'object': SillyComponent,
+        
+        }, {
+            'object': {
+                'silly': SillyGroup
+            }
+        })
+
+    silly = parser.parse("""object A (
+            name: test
+            silly {
+                name: Test        
+            }
+        )""")
+
+    assert type(silly) is SillyComponent
+    assert silly.name == 'test'
+    assert type(silly.silly) is SillyGroup
+    assert silly.silly.name == 'Test'
+
+
 def test_custom_child_component_object():
     class SillyComponent(ModelComponent):
         @property
