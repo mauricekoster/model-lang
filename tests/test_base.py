@@ -12,6 +12,8 @@ def test_model_component():
     assert m.type == 'XYZ'
 
     assert m.get('unknown') is None
+    assert m.get('default', []) == []
+
 
 def test_model_component_get_prop():
     m = ModelComponent('test', 'A', dict(type='XYZ'))
@@ -24,6 +26,35 @@ def test_model_component_get_prop():
     assert m.type == 'XYZ'
 
     assert m.get('type') == 'XYZ'
+
+
+def test_model_component_get_as_list_1():
+    m = ModelComponent('test', 'A', 
+                       dict(
+                           simple='XYZ',
+                           more=[1, 2, 3]
+                        ))
+    assert isinstance(m, ModelComponent)
+    assert m.component_type == 'test'
+    assert m.component_id == 'A'
+    
+
+    assert m.get_as_list('simple') == ['XYZ']
+    assert m.get_as_list('more') == [1, 2, 3]
+    assert m.get_as_list('unknown') is None
+
+def test_model_component_get_as_list_2():
+    m = ModelComponent('test', 'A', 
+                       dict(
+                           simple='XYZ',
+                           more=[1, 2, 3]
+                        ))
+    assert isinstance(m, ModelComponent)
+    assert m.component_type == 'test'
+    assert m.component_id == 'A'
+
+    assert m.get_as_list('unknown', []) == []
+
 
 def test_model_component_attr_err():
     m = ModelComponent('test', 'A')
@@ -60,6 +91,17 @@ def test_model_group_3():
 
     assert m.type == 'XYZ'
 
+
+def test_model_group_list():
+    m = ModelGroup(initial_data=dict(
+        simple='XYZ',
+        more=[1, 2, 3]
+        ))
+
+    assert m.get_as_list('simple') == ['XYZ']
+    assert m.get_as_list('more') == [1, 2, 3]
+    assert m.get_as_list('unknown') is None
+    assert m.get_as_list('default', []) == []
 
 def test_model_group_attr_error():
     m = ModelGroup()

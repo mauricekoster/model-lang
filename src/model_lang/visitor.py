@@ -2,7 +2,7 @@ from parsimonious import NodeVisitor
 from .objects import *
 
 
-class RuleNotImplemented(BaseException):
+class RuleNotImplemented(BaseException): # pragma: no cover
     pass
 
 

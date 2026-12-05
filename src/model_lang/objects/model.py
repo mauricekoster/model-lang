@@ -8,11 +8,20 @@ class ModelGroup():
     def add(self, key, value):
         self.properties[key] = value
 
-    def get(self, name):
+    def get(self, name, default=None):
         if name in self.properties:
             return self.properties[name]
         
-        return None
+        return default
+
+    def get_as_list(self, name, default=None):
+        value = self.get(name)
+        if type(value) is list:
+            return value
+        elif value is not None:
+            return [value]
+        
+        return default
     
     def __getattr__(self, name):
         if name in self.__dict__['properties']:
@@ -45,7 +54,7 @@ class ModelComponent():
         else:
             self.children[key] = [child]
 
-    def get(self, name):
+    def get(self, name, default=None):
         if name in self.properties:
             return self.properties[name]
         
@@ -55,7 +64,16 @@ class ModelComponent():
         if name in self.children:
             return self.children[name]
     
-        return None
+        return default
+
+    def get_as_list(self, name, default=None):
+        value = self.get(name)
+        if type(value) is list:
+            return value
+        elif value is not None:
+            return [value]
+        
+        return default
     
     def __getattr__(self, name):
         if name in self.__dict__['properties']:
